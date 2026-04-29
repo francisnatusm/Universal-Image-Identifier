@@ -1,0 +1,81 @@
+
+## 🚫 **.gitignore - Copy and Paste**
+
+```gitignore
+# Byte-compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# TensorFlow files
+*.h5
+*.hdf5
+*.pb
+*.ckpt
+
+# Image files (comment out if you want to commit images)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.jfif
+images/
+
+# Model files
+*.pkl
+*.pickle
+*.model
+
+# Logs and outputs
+*.log
+*.mp4
+*.gif
+output/
+logs/
+
+# OS specific files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.tmp
+
+# Environment variables
+.env
+.env.local
+
+# System files
+*.exe
+*.dll
+*.so
+*.dylib
