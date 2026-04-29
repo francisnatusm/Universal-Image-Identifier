@@ -34,13 +34,13 @@ ENV/
 *.ckpt
 
 # Image files (comment out if you want to commit images)
-*.jpg
-*.jpeg
-*.png
-*.gif
-*.bmp
-*.jfif
-images/
+# *.jpg
+# *.jpeg
+# *.png
+# *.gif
+# *.bmp
+# *.jfif
+# images/
 
 # Model files
 *.pkl
