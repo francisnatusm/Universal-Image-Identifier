@@ -10,7 +10,7 @@ import pickle
 import os
 
 print("=" * 50)
-print("🐱 CAT vs DOG vs OTHER CLASSIFIER using PRE-TRAINED VGG16")
+print("🐾 UNIVERSAL SPECIES CLASSIFIER using PRE-TRAINED VGG16")
 print("=" * 50)
 
 # Load pre-trained VGG16 model
@@ -18,20 +18,89 @@ print("\n📂 Loading pre-trained VGG16 model...")
 model = VGG16(weights='imagenet')
 print("✅ Model loaded!")
 
-# Define cat and dog breeds for classification
-CAT_BREEDS = ['tabby', 'tiger_cat', 'Persian_cat', 'Siamese_cat', 'Egyptian_cat', 
-              'cougar', 'leopard', 'cheetah', 'lynx', 'jaguar', 'snow_leopard',
-              'lion', 'tiger', 'cat', 'kitty', 'kitten']
+# Complete animal species lists from ImageNet
+ANIMAL_SPECIES = {
+    # Cats
+    'cat': ['tabby', 'tiger_cat', 'Persian_cat', 'Siamese_cat', 'Egyptian_cat', 'cat', 'kitty', 'kitten'],
+    'big_cat': ['lion', 'tiger', 'leopard', 'cheetah', 'cougar', 'jaguar', 'lynx', 'snow_leopard', 'panther'],
+    
+    # Dogs
+    'dog': ['golden_retriever', 'Labrador_retriever', 'Chihuahua', 'Husky', 'German_shepherd', 
+            'Rottweiler', 'Doberman', 'Beagle', 'Poodle', 'Bulldog', 'Boxer', 'Siberian_husky',
+            'Alaskan_malamute', 'dog', 'puppy', 'Great_Dane', 'Dachshund', 'Pomeranian', 
+            'Shih-Tzu', 'Yorkshire_terrier', 'Maltese_dog', 'Brittany_spaniel', 'wolf', 'fox',
+            'coyote', 'jackal', 'dingo'],
+    
+    # Birds
+    'bird': ['eagle', 'hawk', 'falcon', 'owl', 'parrot', 'macaw', 'cockatoo', 'pigeon', 'sparrow',
+             'robin', 'cardinal', 'blue_jay', 'crow', 'raven', 'magpie', 'swan', 'goose', 'duck',
+             'chicken', 'turkey', 'peacock', 'flamingo', 'penguin', 'ostrich', 'hummingbird',
+             'woodpecker', 'kingfisher', 'canary', 'finch', 'stork', 'crane', 'heron', 'pelican'],
+    
+    # Marine Life
+    'marine': ['fish', 'shark', 'whale', 'dolphin', 'orca', 'seal', 'walrus', 'octopus', 'squid',
+               'jellyfish', 'crab', 'lobster', 'shrimp', 'starfish', 'coral', 'clam', 'oyster',
+               'goldfish', 'koi', 'trout', 'salmon', 'tuna', 'mackerel', 'eel', 'stingray'],
+    
+    # Mammals (other)
+    'mammal': ['bear', 'panda', 'elephant', 'giraffe', 'zebra', 'hippopotamus', 'rhinoceros',
+               'kangaroo', 'koala', 'monkey', 'ape', 'gorilla', 'chimpanzee', 'orangutan',
+               'deer', 'moose', 'elk', 'bison', 'buffalo', 'antelope', 'gazelle', 'camel',
+               'llama', 'alpaca', 'horse', 'pony', 'donkey', 'mule', 'pig', 'cow', 'goat',
+               'sheep', 'rabbit', 'hare', 'squirrel', 'chipmunk', 'beaver', 'mouse', 'rat',
+               'hamster', 'guinea_pig', 'hedgehog', 'otter', 'weasel', 'badger', 'skunk',
+               'raccoon', 'possum', 'bat', 'sloth', 'armadillo', 'anteater'],
+    
+    # Reptiles & Amphibians
+    'reptile': ['snake', 'lizard', 'gecko', 'iguana', 'chameleon', 'alligator', 'crocodile',
+                'turtle', 'tortoise', 'frog', 'toad', 'salamander', 'newt'],
+    
+    # Insects & Arachnids
+    'insect': ['butterfly', 'moth', 'bee', 'wasp', 'ant', 'spider', 'scorpion', 'beetle',
+               'dragonfly', 'ladybug', 'grasshopper', 'cricket', 'fly', 'mosquito', 'cockroach'],
+    
+    # Plants & Trees
+    'plant': ['flower', 'rose', 'sunflower', 'tulip', 'daisy', 'orchid', 'lily', 'tree',
+              'palm', 'oak', 'maple', 'pine', 'cactus', 'bamboo', 'grass', 'fern', 'moss'],
+    
+    # Fruits & Vegetables
+    'food': ['apple', 'banana', 'orange', 'strawberry', 'watermelon', 'grape', 'pear', 'peach',
+             'mango', 'pineapple', 'lemon', 'lime', 'cherry', 'blueberry', 'raspberry', 'tomato',
+             'potato', 'carrot', 'broccoli', 'cauliflower', 'cucumber', 'lettuce', 'spinach',
+             'onion', 'garlic', 'pepper', 'corn', 'pumpkin', 'mushroom'],
+    
+    # Vehicles
+    'vehicle': ['car', 'truck', 'van', 'bus', 'train', 'airplane', 'helicopter', 'boat', 'ship',
+                'submarine', 'bicycle', 'motorcycle', 'scooter', 'tractor', 'ambulance', 'fire_truck',
+                'police_car', 'taxi', 'limousine', 'race_car', 'suv', 'pickup', 'minivan', 'yacht'],
+    
+    # Electronics
+    'electronic': ['computer', 'laptop', 'phone', 'smartphone', 'tablet', 'television', 'monitor',
+                   'keyboard', 'mouse', 'camera', 'printer', 'scanner', 'router', 'speaker', 'headphones',
+                   'microwave', 'refrigerator', 'washing_machine', 'vacuum_cleaner', 'toaster'],
+    
+    # Furniture
+    'furniture': ['chair', 'table', 'desk', 'bed', 'sofa', 'couch', 'wardrobe', 'cabinet', 'shelf',
+                  'bookshelf', 'dresser', 'nightstand', 'bench', 'stool', 'recliner', 'ottoman'],
+    
+    # Musical Instruments
+    'instrument': ['piano', 'guitar', 'violin', 'cello', 'drum', 'trumpet', 'flute', 'clarinet',
+                   'saxophone', 'harp', 'accordion', 'banjo', 'ukulele', 'trombone', 'tuba'],
+    
+    # Clothing
+    'clothing': ['shirt', 'dress', 'pants', 'jeans', 'shorts', 'skirt', 'jacket', 'coat', 'sweater',
+                 'hoodie', 'hat', 'cap', 'helmet', 'shoe', 'boot', 'sandal', 'sneaker', 'glove', 'scarf'],
+    
+    # Sports & Recreation
+    'sports': ['ball', 'football', 'basketball', 'baseball', 'soccer_ball', 'tennis_ball', 'golf_ball',
+               'frisbee', 'skateboard', 'surfboard', 'snowboard', 'ski', 'racket', 'bat', 'club', 'stick',
+               'helmet', 'glove', 'net', 'hoop', 'goal'],
+}
 
-DOG_BREEDS = ['golden_retriever', 'Labrador_retriever', 'Chihuahua', 'Husky', 
-              'German_shepherd', 'Rottweiler', 'Doberman', 'Beagle', 'Poodle',
-              'Bulldog', 'Boxer', 'Siberian_husky', 'Alaskan_malamute', 'dog',
-              'puppy', 'Great_Dane', 'Dachshund', 'Pomeranian', 'Shih-Tzu',
-              'Yorkshire_terrier', 'Maltese_dog', 'Brittany_spaniel']
-
-def classify_animal(image_path, cat_threshold=0.3, dog_threshold=0.3, show_details=True):
+def identify_species(image_path, confidence_threshold=0.2, show_details=True):
     """
-    Classifies image as CAT, DOG, or OTHER using pre-trained VGG16.
+    Identifies ANY species or object that VGG16 knows with detailed information.
+    Returns: species type, specific label, confidence, and category
     """
     try:
         # Load and preprocess image
@@ -51,152 +120,143 @@ def classify_animal(image_path, cat_threshold=0.3, dog_threshold=0.3, show_detai
         plt.title("Your Image")
         plt.show()
         
-        # Calculate cat and dog probabilities
-        cat_probability = 0
-        dog_probability = 0
-        detected_label = None
-        top_dog_label = None
-        top_cat_label = None
-        
         if show_details:
             print(f"\n📊 Top 5 predictions:")
+        
+        # Analyze predictions
+        result = {
+            'top_label': None,
+            'top_confidence': 0,
+            'category': None,
+            'all_predictions': [],
+            'is_known': False
+        }
+        
+        category_scores = {cat: 0 for cat in ANIMAL_SPECIES.keys()}
         
         for i, (imagenet_id, label, score) in enumerate(decoded):
             if show_details:
                 print(f"   {i+1}. {label}: {score:.2%}")
             
-            # Check for cat-related labels
-            if any(breed in label.lower() for breed in CAT_BREEDS):
-                cat_probability += score
-                if top_cat_label is None:
-                    top_cat_label = label
+            result['all_predictions'].append((label, score))
             
-            # Check for dog-related labels
-            if any(breed in label.lower() for breed in DOG_BREEDS):
-                dog_probability += score
-                if top_dog_label is None:
-                    top_dog_label = label
+            if i == 0:
+                result['top_label'] = label
+                result['top_confidence'] = score
             
-            if detected_label is None:
-                detected_label = label
+            # Check which category this belongs to
+            for category, keywords in ANIMAL_SPECIES.items():
+                for keyword in keywords:
+                    if keyword.lower() in label.lower():
+                        category_scores[category] += score
+                        result['is_known'] = True
+                        break
         
-        # Cap probabilities at 1.0
-        cat_probability = min(cat_probability, 1.0)
-        dog_probability = min(dog_probability, 1.0)
-        
-        # Determine classification
-        if cat_probability > cat_threshold and cat_probability >= dog_probability:
-            classification = "CAT"
-            confidence = cat_probability
-            detected = top_cat_label or detected_label
-        elif dog_probability > dog_threshold:
-            classification = "DOG"
-            confidence = dog_probability
-            detected = top_dog_label or detected_label
+        # Find best matching category
+        if result['is_known']:
+            result['category'] = max(category_scores, key=category_scores.get)
+            if result['top_confidence'] < confidence_threshold:
+                result['is_known'] = False
+                result['category'] = 'unknown'
         else:
-            classification = "OTHER"
-            confidence = max(1 - max(cat_probability, dog_probability), max(cat_probability, dog_probability))
-            detected = detected_label
+            result['category'] = 'unknown'
         
-        return classification, confidence, cat_probability, dog_probability, decoded, detected
+        return result, decoded
         
     except Exception as e:
         print(f"Error: {e}")
-        return None, None, None, None, None, None
+        return None, None
+
+# Function to get emoji for category
+def get_category_emoji(category):
+    emojis = {
+        'cat': '🐱', 'big_cat': '🦁', 'dog': '🐕', 'bird': '🐦', 'marine': '🐟',
+        'mammal': '🦊', 'reptile': '🐍', 'insect': '🦋', 'plant': '🌿', 'food': '🍎',
+        'vehicle': '🚗', 'electronic': '💻', 'furniture': '🪑', 'instrument': '🎵',
+        'clothing': '👕', 'sports': '⚽', 'unknown': '❓'
+    }
+    return emojis.get(category, '❓')
+
+# Function to get category description
+def get_category_description(category):
+    descriptions = {
+        'cat': 'Cat (domestic feline)',
+        'big_cat': 'Big Cat (lion, tiger, leopard, etc.)',
+        'dog': 'Dog (canine)',
+        'bird': 'Bird species',
+        'marine': 'Marine / Aquatic life',
+        'mammal': 'Land mammal',
+        'reptile': 'Reptile or Amphibian',
+        'insect': 'Insect or Arachnid',
+        'plant': 'Plant / Flower / Tree',
+        'food': 'Fruit / Vegetable / Food item',
+        'vehicle': 'Vehicle / Transportation',
+        'electronic': 'Electronics / Device',
+        'furniture': 'Furniture / Home item',
+        'instrument': 'Musical instrument',
+        'clothing': 'Clothing / Accessory',
+        'sports': 'Sports equipment',
+        'unknown': 'Unknown / Not in database'
+    }
+    return descriptions.get(category, 'Unknown')
 
 # Debug function
-def debug_prediction(image_paths, cat_threshold=0.3, dog_threshold=0.3):
-    """
-    Debug function to see detailed VGG16 predictions.
-    """
+def debug_prediction(image_paths, confidence_threshold=0.2):
     print("\n" + "=" * 50)
-    print("🔧 DEBUG MODE - VGG16 Raw Predictions")
+    print("🔧 DEBUG MODE - Complete Identification")
     print("=" * 50)
-    print(f"   Cat threshold: {cat_threshold}, Dog threshold: {dog_threshold}")
     
     if isinstance(image_paths, str):
         image_paths = [image_paths]
     
-    results = []
     for img_path in image_paths:
         try:
-            # Load and preprocess
-            img = image.load_img(img_path, target_size=(224, 224))
-            img_array = image.img_to_array(img)
-            img_array = np.expand_dims(img_array, axis=0)
-            img_array = preprocess_input(img_array)
+            result, decoded = identify_species(img_path, confidence_threshold, show_details=False)
             
-            # Make prediction
-            predictions = model.predict(img_array, verbose=0)
-            decoded = decode_predictions(predictions, top=5)[0]
-            
-            # Calculate probabilities
-            cat_prob = 0
-            dog_prob = 0
-            
-            for _, label, score in decoded:
-                if any(breed in label.lower() for breed in CAT_BREEDS):
-                    cat_prob += score
-                if any(breed in label.lower() for breed in DOG_BREEDS):
-                    dog_prob += score
-            
-            cat_prob = min(cat_prob, 1.0)
-            dog_prob = min(dog_prob, 1.0)
-            
-            if cat_prob > cat_threshold and cat_prob >= dog_prob:
-                classification = "CAT"
-            elif dog_prob > dog_threshold:
-                classification = "DOG"
-            else:
-                classification = "OTHER"
+            # Display image
+            img = Image.open(img_path)
+            plt.figure(figsize=(3, 3))
+            plt.imshow(img)
+            plt.axis('off')
+            plt.show()
             
             print(f"\n📷 {img_path}")
-            print(f"   Cat probability: {cat_prob:.4f}")
-            print(f"   Dog probability: {dog_prob:.4f}")
-            print(f"   Classification: {classification}")
-            print(f"   Top prediction: {decoded[0][1]} ({decoded[0][2]:.2%})")
+            if result and result['is_known']:
+                emoji = get_category_emoji(result['category'])
+                print(f"   {emoji} IDENTIFIED: {result['top_label']}")
+                print(f"   Category: {get_category_description(result['category'])}")
+                print(f"   Confidence: {result['top_confidence']:.2%}")
+            else:
+                print(f"   ❓ UNKNOWN: Could not identify with confidence")
+                if result and result['top_label']:
+                    print(f"   Best guess: {result['top_label']} ({result['top_confidence']:.2%})")
             
-            results.append((img_path, classification, cat_prob, dog_prob, decoded))
-            
+            print(f"\n   Top 5 predictions:")
+            for i, (label, score) in enumerate(result['all_predictions']):
+                print(f"      {i+1}. {label}: {score:.2%}")
+                
         except Exception as e:
             print(f"\n❌ Error processing {img_path}: {e}")
-    
-    if len(results) > 1:
-        print("\n" + "=" * 50)
-        print("📊 DEBUG SUMMARY")
-        print("=" * 50)
-        cats = [r for r in results if r[1] == "CAT"]
-        dogs = [r for r in results if r[1] == "DOG"]
-        others = [r for r in results if r[1] == "OTHER"]
-        
-        print(f"🐱 CATS: {len(cats)}")
-        for img_path, _, cat_prob, dog_prob, _ in cats:
-            print(f"   - {img_path} (cat: {cat_prob:.3f}, dog: {dog_prob:.3f})")
-        
-        print(f"\n🐕 DOGS: {len(dogs)}")
-        for img_path, _, cat_prob, dog_prob, _ in dogs:
-            print(f"   - {img_path} (cat: {cat_prob:.3f}, dog: {dog_prob:.3f})")
-        
-        print(f"\n❓ OTHER: {len(others)}")
-        for img_path, _, cat_prob, dog_prob, _ in others:
-            print(f"   - {img_path} (cat: {cat_prob:.3f}, dog: {dog_prob:.3f})")
-    
-    return results
 
 # Interactive menu
 print("\n" + "=" * 50)
-print("🖼️ CLASSIFY YOUR IMAGES")
+print("🖼️ IDENTIFY ANY IMAGE")
 print("=" * 50)
 print("\n📌 This uses VGG16 trained on ImageNet (1.4M images)")
-print("   Classifies images as CAT, DOG, or OTHER")
+print("   Can identify over 1000 species and objects!")
 print("   Place your images in the 'images' folder")
+print("\n📋 CATEGORIES IT CAN IDENTIFY:")
+print("   🐱 Cats, 🦁 Big Cats, 🐕 Dogs, 🐦 Birds, 🐟 Marine Life")
+print("   🦊 Mammals, 🐍 Reptiles, 🦋 Insects, 🌿 Plants, 🍎 Food")
+print("   🚗 Vehicles, 💻 Electronics, 🪑 Furniture, 🎵 Instruments")
+print("   👕 Clothing, ⚽ Sports, and more!")
 
 while True:
     print("\n" + "-" * 40)
     print("Options:")
-    print("1. Classify a single image")
-    print("2. Classify multiple images")
-    print("3. Debug mode (see raw probabilities)")
+    print("1. Identify a single image (detailed)")
+    print("2. Identify multiple images")
+    print("3. Debug mode (see raw predictions)")
     print("4. Exit")
     
     choice = input("\nEnter your choice (1/2/3/4): ").strip()
@@ -206,29 +266,38 @@ while True:
         image_path = f"images/{image_name}"
         
         print(f"\n🔍 Analyzing {image_name}...")
-        classification, confidence, cat_prob, dog_prob, predictions, detected = classify_animal(
-            image_path, cat_threshold=0.3, dog_threshold=0.3, show_details=True
-        )
+        result, decoded = identify_species(image_path, confidence_threshold=0.2, show_details=True)
         
-        if classification is not None:
-            print(f"\n{'='*40}")
-            if classification == "CAT":
-                print(f"🐱 RESULT: This is a CAT!")
-                print(f"📊 Cat probability: {cat_prob:.2%}")
-                print(f"📊 Dog probability: {dog_prob:.2%}")
-                print(f"😺 Meow! Cat detected!")
-            elif classification == "DOG":
-                print(f"🐕 RESULT: This is a DOG!")
-                print(f"📊 Cat probability: {cat_prob:.2%}")
-                print(f"📊 Dog probability: {dog_prob:.2%}")
-                print(f"🐶 Woof! Dog detected!")
+        if result:
+            print(f"\n{'='*50}")
+            print("🔍 IDENTIFICATION RESULT")
+            print(f"{'='*50}")
+            
+            if result['is_known']:
+                emoji = get_category_emoji(result['category'])
+                print(f"{emoji} SPECIES: {result['top_label']}")
+                print(f"📂 CATEGORY: {get_category_description(result['category'])}")
+                print(f"📊 CONFIDENCE: {result['top_confidence']:.2%}")
+                
+                # Add specific message based on category
+                if result['category'] == 'cat':
+                    print("😺 This is a cat! Meow!")
+                elif result['category'] == 'big_cat':
+                    print("🦁 This is a big wild cat! Roar!")
+                elif result['category'] == 'dog':
+                    print("🐕 This is a dog! Woof!")
+                elif result['category'] == 'bird':
+                    print("🐦 This is a bird! Tweet!")
+                elif result['category'] == 'marine':
+                    print("🐟 This is marine life!")
+                else:
+                    print(f"✅ Identified as: {result['top_label']}")
             else:
-                print(f"❓ RESULT: This is OTHER (not cat or dog)!")
-                print(f"📊 Cat probability: {cat_prob:.2%}")
-                print(f"📊 Dog probability: {dog_prob:.2%}")
-                if predictions:
-                    print(f"   This appears to be: {predictions[0][1]} ({predictions[0][2]:.2%} confidence)")
-            print(f"{'='*40}")
+                print("❓ UNKNOWN SPECIES/OBJECT")
+                print(f"   Best guess: {result['top_label']} ({result['top_confidence']:.2%})")
+                print("   This image contains something not in VGG16's 1000 categories")
+                print("   Or the confidence is too low to be certain")
+            print(f"{'='*50}")
     
     elif choice == '2':
         print("\n📁 Enter image filenames separated by commas")
@@ -237,20 +306,18 @@ while True:
         image_names = [name.strip() for name in image_names]
         
         print("\n" + "=" * 50)
-        print("📸 CLASSIFICATION RESULTS")
+        print("📸 IDENTIFICATION RESULTS")
         print("=" * 50)
         
         results = []
         for image_name in image_names:
             image_path = f"images/{image_name}"
-            classification, confidence, cat_prob, dog_prob, predictions, detected = classify_animal(
-                image_path, cat_threshold=0.3, dog_threshold=0.3, show_details=False
-            )
+            result, decoded = identify_species(image_path, confidence_threshold=0.2, show_details=False)
             
-            if classification is not None:
-                results.append((image_name, classification, confidence, cat_prob, dog_prob, predictions))
+            if result:
+                results.append((image_name, result))
                 
-                # Display just the result without detailed output
+                # Display image
                 img = Image.open(image_path)
                 plt.figure(figsize=(3, 3))
                 plt.imshow(img)
@@ -258,42 +325,24 @@ while True:
                 plt.show()
                 
                 print(f"\n📷 {image_name}")
-                if classification == "CAT":
-                    print(f"   → 🐱 CAT ({confidence:.2%} confident)")
-                elif classification == "DOG":
-                    print(f"   → 🐕 DOG ({confidence:.2%} confident)")
+                if result['is_known']:
+                    emoji = get_category_emoji(result['category'])
+                    print(f"   {emoji} {result['top_label']} ({result['top_confidence']:.2%})")
                 else:
-                    if predictions:
-                        print(f"   → ❓ OTHER (Detected: {predictions[0][1]})")
-                    else:
-                        print(f"   → ❓ OTHER")
+                    print(f"   ❓ UNKNOWN (Best guess: {result['top_label']})")
         
         if results:
             print("\n" + "=" * 50)
             print("📊 SUMMARY")
             print("=" * 50)
-            cats = [r for r in results if r[1] == "CAT"]
-            dogs = [r for r in results if r[1] == "DOG"]
-            others = [r for r in results if r[1] == "OTHER"]
-            
-            print(f"🐱 CATS found: {len(cats)}")
-            for name, _, conf, _, _, _ in cats:
-                print(f"   - {name} ({conf:.2%} confident)")
-            
-            print(f"\n🐕 DOGS found: {len(dogs)}")
-            for name, _, conf, _, _, _ in dogs:
-                print(f"   - {name} ({conf:.2%} confident)")
-            
-            print(f"\n❓ OTHER found: {len(others)}")
-            for name, _, _, _, _, predictions in others:
-                if predictions:
-                    print(f"   - {name} (Detected: {predictions[0][1]})")
+            for name, result in results:
+                if result['is_known']:
+                    print(f"   ✅ {name}: {result['top_label']}")
                 else:
-                    print(f"   - {name}")
+                    print(f"   ❓ {name}: UNKNOWN")
     
     elif choice == '3':
-        print("\n🔧 DEBUG MODE - Shows VGG16 raw predictions")
-        print("   Cat threshold: 0.3, Dog threshold: 0.3")
+        print("\n🔧 DEBUG MODE - Complete Analysis")
         print("\nEnter image filenames separated by commas")
         print("Or enter 'all' to debug all images in 'images' folder")
         
@@ -306,33 +355,19 @@ while True:
                 if not image_paths:
                     print("❌ No images found in 'images' folder!")
                     continue
-                debug_prediction(image_paths, cat_threshold=0.3, dog_threshold=0.3)
+                debug_prediction(image_paths, confidence_threshold=0.2)
             else:
                 print("❌ 'images' folder not found!")
         else:
             image_names = [name.strip() for name in debug_input.split(',')]
             image_paths = [f"images/{name}" for name in image_names]
-            debug_prediction(image_paths, cat_threshold=0.3, dog_threshold=0.3)
+            debug_prediction(image_paths, confidence_threshold=0.2)
     
     elif choice == '4':
-        print("\n👋 Goodbye! Thanks for using the Cat-Dog-Other Classifier!")
+        print("\n👋 Goodbye! Thanks for using the Universal Identifier!")
         break
     
     else:
         print("\n❌ Invalid choice. Please enter 1, 2, 3, or 4.")
-
-# Save the model (VGG16 is pre-trained, but we can save a reference)
-save_model = input("\n💾 Save model configuration for future use? (y/n): ").strip().lower()
-if save_model == 'y':
-    model_info = {
-        'model_name': 'VGG16',
-        'weights': 'imagenet',
-        'cat_breeds': CAT_BREEDS,
-        'dog_breeds': DOG_BREEDS
-    }
-    with open('vgg16_classifier_config.pkl', 'wb') as f:
-        pickle.dump(model_info, f)
-    print("✅ Model configuration saved as 'vgg16_classifier_config.pkl'")
-    print("   Note: VGG16 weights are from TensorFlow/Keras, not saved locally")
 
 print("\n🎉 Program completed successfully!")

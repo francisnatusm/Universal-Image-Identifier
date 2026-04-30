@@ -14,6 +14,7 @@ __pycache__/
 env/
 venv/
 ENV/
+pythonenv*
 
 # IDE files
 .vscode/
@@ -22,18 +23,37 @@ ENV/
 *.swo
 *~
 .DS_Store
+*.code-workspace
 
 # Jupyter Notebook
 .ipynb_checkpoints/
 *.ipynb
 
-# TensorFlow files
+# TensorFlow/Keras cached models (IMPORTANT - these are large!)
 *.h5
 *.hdf5
+*.keras
 *.pb
 *.ckpt
+*.meta
+*.index
+*.data-*
+vgg16_weights*
+.keras/
+keras_models/
+model_checkpoints/
 
-# Image files (comment out if you want to commit images)
+# Download cache directories
+~/.keras/
+~/.cache/
+
+# Model files
+*.pkl
+*.pickle
+*.model
+*.weights
+
+# Image files (uncomment if you don't want to commit images)
 # *.jpg
 # *.jpeg
 # *.png
@@ -42,40 +62,53 @@ ENV/
 # *.jfif
 # images/
 
-# Model files
-*.pkl
-*.pickle
-*.model
-
 # Logs and outputs
 *.log
 *.mp4
 *.gif
 output/
 logs/
+videos/
 
 # OS specific files
 Thumbs.db
 Desktop.ini
+$RECYCLE.BIN/
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
 
 # Python testing
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
+.nox/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
 
 # Backup files
 *.bak
 *.backup
 *.old
 *.tmp
-
-# Environment variables
-.env
-.env.local
+*.temp
 
 # System files
 *.exe
 *.dll
 *.so
 *.dylib
+
+# Downloads
+downloads/
+temp/
+
+# IDE settings
+.vscode/
+.idea/
+*.iml

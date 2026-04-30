@@ -1,22 +1,32 @@
-# 🐱 Cat vs Dog vs Other Image Classifier
+# 🌍 Universal Image Identifier
 
-A powerful image classifier that distinguishes between **cats**, **dogs**, and **other** objects using Google's pre-trained VGG16 deep learning model.
+A powerful image recognition system that can identify **animals, plants, vehicles, electronics, food, and hundreds of other objects** using Google's pre-trained VGG16 deep learning model.
 
 ## 📋 Overview
 
-This project uses **transfer learning** with the VGG16 neural network (trained on 1.4 million images) to classify images into three categories:
-- 🐱 **CAT** - Domestic cats and wild cats (tigers, lions, leopards, etc.)
-- 🐕 **DOG** - Domestic dogs and wild dogs (wolves, foxes, etc.)
-- ❓ **OTHER** - Everything else (birds, cars, landscapes, people, etc.)
+This project uses **transfer learning** with the VGG16 neural network (trained on 1.4 million images) to identify ANY object or species it knows, and clearly tells you when it doesn't recognize something.
+
+### What It Can Identify:
+- 🐱 **Animals** - Cats, dogs, birds, marine life, mammals, reptiles, insects
+- 🌿 **Plants** - Flowers, trees, cacti, grasses
+- 🍎 **Food** - Fruits, vegetables, prepared dishes
+- 🚗 **Vehicles** - Cars, trucks, airplanes, boats, bicycles
+- 💻 **Electronics** - Computers, phones, cameras, TVs
+- 🪑 **Furniture** - Chairs, tables, sofas, beds
+- 🎵 **Instruments** - Piano, guitar, violin, drums
+- 👕 **Clothing** - Shirts, dresses, shoes, hats
+- ⚽ **Sports** - Equipment, balls, gear
+- ... and **1000+ categories** in total!
 
 ## 🎯 Features
 
-- ✅ Accurate classification using Google's VGG16 pre-trained model
-- ✅ Multiple image support - Classify single or multiple images at once
-- ✅ Debug mode - View raw probabilities for detailed analysis
-- ✅ Interactive menu - Easy to use command-line interface
-- ✅ Visual feedback - Displays images with classification results
-- ✅ No training required - Works immediately with pre-trained weights
+- ✅ **Universal recognition** - Identifies anything VGG16 was trained on
+- ✅ **Unknown detection** - Clearly says when it doesn't know something
+- ✅ **Category classification** - Groups items into 16+ categories
+- ✅ **Confidence scoring** - Shows how certain the model is
+- ✅ **Multiple image support** - Process single or batch images
+- ✅ **Debug mode** - Detailed analysis for each image
+- ✅ **Zero training required** - Works immediately with pre-trained weights
 
 ## 🚀 Installation
 
@@ -24,9 +34,10 @@ This project uses **transfer learning** with the VGG16 neural network (trained o
 
 - Python 3.7 or higher
 - pip package manager
+- ~500 MB free disk space (for model cache)
 
 ### Step 1: Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/cat-dog-classifier.git
-cd cat-dog-classifier
+git clone https://github.com/YOUR_USERNAME/universal-image-identifier.git
+cd universal-image-identifier
